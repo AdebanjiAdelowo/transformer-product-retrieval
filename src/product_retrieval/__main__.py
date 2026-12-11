@@ -8,7 +8,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from .bundle import pack, restore
+from .bundle import fingerprint, pack, restore
 from .data import Query, digest, evaluation_catalog, prepare
 from .evaluation import bm25, bootstrap, evaluate, summary
 
@@ -36,8 +36,6 @@ def benchmark(args: argparse.Namespace) -> None:
         if args.device == "cuda":
             torch.cuda.reset_peak_memory_stats()
         if args.model:
-            from .service import fingerprint
-
             model_info = {"export_manifest": fingerprint(args.model)}
             model = SentenceTransformer(
                 str(args.model), device=args.device, local_files_only=True

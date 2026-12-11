@@ -10,6 +10,14 @@ from .data import digest
 MANIFEST = "_sha256.json"
 
 
+def fingerprint(root: Path) -> dict[str, str]:
+    return {
+        path.relative_to(root).as_posix(): digest(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
 def pack(source: Path, archive: Path) -> None:
     if not source.is_dir() or source.resolve() in archive.resolve().parents:
         raise ValueError("Archive must be outside an existing source directory")

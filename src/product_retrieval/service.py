@@ -9,16 +9,9 @@ import faiss
 from fastapi import FastAPI, HTTPException, Query
 from sentence_transformers import SentenceTransformer
 
-from .data import digest, normalized
+from .bundle import fingerprint
+from .data import normalized
 from .dense import embed
-
-
-def fingerprint(root: Path) -> dict[str, str]:
-    return {
-        path.relative_to(root).as_posix(): digest(path)
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
 
 
 def build(model_path: Path, catalog: dict[str, dict[str, str]], output: Path) -> None:
