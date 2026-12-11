@@ -15,7 +15,8 @@ import time
 from pathlib import Path
 
 PHASE = "cut"
-LIMIT_SECONDS = 390
+PROFILE_SOURCE: str | None = None
+LIMIT_SECONDS = 240 if PHASE == "profile" else 390
 
 
 def locate(filename: str) -> Path:
@@ -93,6 +94,20 @@ def main() -> None:
     if any(sha256(prepared / name) != checksum for name, checksum in checksums.items()):
         raise ValueError("Mounted prepared dataset checksum mismatch")
     data = str(prepared)
+    if PHASE == "profile":
+        profiler = project / "scripts" / "profile_validation.py"
+        if PROFILE_SOURCE is not None:
+            profiler.write_text(PROFILE_SOURCE)
+        command(
+            uv,
+            "run",
+            "--no-sync",
+            "python",
+            str(profiler),
+            data,
+            str(outputs / "validation-profile.json"),
+        )
+        return
     train = ("--experiment", "E2", "--seed", "17", "--device", "cuda")
     if PHASE == "cut":
         cut, control = str(project / "cut"), str(outputs / "control")

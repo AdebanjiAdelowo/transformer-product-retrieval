@@ -28,7 +28,9 @@ def main() -> None:
     if audit["dataset_revision"] != REVISION or audit["protocol"] != "catalog-v1":
         raise ValueError("Stage from the verified ESCI preparation output")
 
-    folders = {name: args.output / name for name in ("input", "cut", "resume")}
+    folders = {
+        name: args.output / name for name in ("input", "cut", "resume", "profile")
+    }
     args.output.mkdir(parents=True, exist_ok=False)
     for folder in folders.values():
         folder.mkdir()
@@ -89,7 +91,7 @@ def main() -> None:
             ),
         },
     )
-    for phase in ("cut", "resume"):
+    for phase in ("cut", "resume", "profile"):
         folder = folders[phase]
         title = f"ESCI Retrieval Pilot {phase.title()}"
         (folder / "pilot.py").write_text(
