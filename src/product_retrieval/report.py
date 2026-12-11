@@ -1,6 +1,5 @@
 """Render experiment evidence without importing the training stack."""
 
-import html
 import json
 from collections import Counter
 from pathlib import Path
@@ -8,51 +7,53 @@ from pathlib import Path
 from .evaluation import bootstrap
 
 
-def svg(
-    path: Path, series: dict[str, list[float]], title: str, unit_interval: bool
+def plot(
+    path: Path,
+    series: dict[str, list[float]],
+    title: str,
+    x_label: str,
+    y_label: str,
+    unit_interval: bool,
+    categories: list[str] | None = None,
 ) -> None:
     nonempty = {name: data for name, data in series.items() if data}
-    values = [value for data in nonempty.values() for value in data]
-    if not values:
+    if not nonempty:
         return
-    low, high = (0.0, 1.0) if unit_interval else (min(0.0, min(values)), max(values))
-    high = max(low + 1e-8, high)
-    count = max(map(len, nonempty.values()))
-    height = 350 + 20 * len(nonempty)
-    items = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="{height}" viewBox="0 0 720 {height}">',
-        f'<title>{html.escape(title)}</title><rect width="100%" height="100%" fill="white"/>',
-        f'<text x="60" y="24" font-size="17">{html.escape(title)}</text>',
-    ]
-    for tick in range(6):
-        y = 52 + 48 * tick
-        value = high - (high - low) * tick / 5
-        items.append(f'<path d="M66 {y}H690" stroke="#ddd"/>')
-        items.append(f'<text x="6" y="{y + 4}" font-size="11">{value:.3g}</text>')
-    colors = ("#245c87", "#a64522", "#34764a", "#78478d", "#927126")
+
+    from matplotlib import rc_context
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(8, 4.2), layout="constrained")
+    FigureCanvasAgg(figure)
+    axes = figure.subplots()
     for i, (name, data) in enumerate(nonempty.items()):
-        color = colors[i % len(colors)]
-        points = [
-            (
-                72 + 610 * index / max(1, count - 1),
-                292 - 240 * (value - low) / (high - low),
+        if categories:
+            width = 0.82 / len(nonempty)
+            positions = [index - 0.41 + width * (i + 0.5) for index in range(len(data))]
+            axes.bar(positions, data, width=width, label=name)
+        else:
+            axes.plot(
+                range(1, len(data) + 1),
+                data,
+                label=name,
+                marker="o" if len(data) <= 48 else None,
+                markersize=3,
             )
-            for index, value in enumerate(data)
-        ]
-        coords = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
-        items.append(
-            f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2"/>'
-        )
-        for x, y in points if len(points) <= 48 else ():
-            items.append(f'<circle cx="{x}" cy="{y}" r="3" fill="{color}"/>')
-        items.append(
-            f'<text x="72" y="{348 + i * 20}" fill="{color}">{html.escape(name)}</text>'
-        )
-    items.append(
-        f'<text x="72" y="317" font-size="12">Observation 1</text>'
-        f'<text x="690" y="317" text-anchor="end" font-size="12">{count}</text></svg>'
+    if categories:
+        axes.set_xticks(range(len(categories)), categories)
+    if unit_interval:
+        axes.set_ylim(0, 1)
+    axes.set(title=title, xlabel=x_label, ylabel=y_label)
+    axes.set_axisbelow(True)
+    axes.grid(axis="y", alpha=0.25)
+    axes.spines[["top", "right"]].set_visible(False)
+    axes.legend(frameon=False, loc="best")
+    with rc_context({"svg.fonttype": "none", "svg.hashsalt": "product-retrieval"}):
+        figure.savefig(path, metadata={"Date": None})
+    path.write_text(
+        "\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n"
     )
-    path.write_text("\n".join(items))
 
 
 def report(output: Path, scores: list[Path], logs: list[Path]) -> None:
@@ -138,22 +139,36 @@ def report(output: Path, scores: list[Path], logs: list[Path]) -> None:
     (output / "failure-cases.json").write_text(
         json.dumps(failures, ensure_ascii=False, indent=2)
     )
-    title = "NDCG@10 by group (" + ", ".join(sorted(reference["metrics"])) + ")"
-    svg(output / "quality.svg", quality, title, True)
+    names = {"all": "Overall", "es": "Spanish", "jp": "Japanese", "us": "US English"}
+    plot(
+        output / "quality.svg",
+        quality,
+        "Validation retrieval quality"
+        if reference["split"] == "validation"
+        else "Held-out retrieval quality",
+        "Query locale",
+        "NDCG@10",
+        True,
+        [names.get(locale, locale) for locale in sorted(reference["metrics"])],
+    )
     events = {
-        path.parent.name: [json.loads(line) for line in path.read_text().splitlines()]
+        (path.parent.name if path.name == "events.jsonl" else path.stem): [
+            json.loads(line) for line in path.read_text().splitlines()
+        ]
         for path in logs
     }
-    svg(
+    plot(
         output / "training-loss.svg",
         {
             name: [row["loss"] for row in rows if row["event"] == "step"]
             for name, rows in events.items()
         },
-        "Contrastive training loss by optimizer step",
+        "Contrastive training loss",
+        "Optimizer step",
+        "Loss",
         False,
     )
-    svg(
+    plot(
         output / "validation.svg",
         {
             name: [
@@ -163,6 +178,8 @@ def report(output: Path, scores: list[Path], logs: list[Path]) -> None:
             ]
             for name, rows in events.items()
         },
-        "Validation NDCG@10 by epoch",
+        "Validation retrieval quality",
+        "Epoch",
+        "NDCG@10",
         True,
     )
