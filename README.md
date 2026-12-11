@@ -21,7 +21,7 @@ flowchart LR
 Use Python 3.12 and uv on Apple Silicon or Linux x86-64. The dense extra installs the encoder and serving stack. On Linux, add `--extra cpu` for CPU-only use. On a compatible Linux GPU host, add `--extra cuda` for the CUDA 12.6 build.
 
 ```bash
-uv sync --locked --extra dense --python 3.12
+uv sync --locked --no-editable --extra dense --python 3.12
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --no-sync pytest -q
 uv run --no-sync ruff check .
 ```

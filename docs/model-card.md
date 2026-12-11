@@ -6,4 +6,6 @@ The encoder starts from [all-MiniLM-L6-v2 at its pinned revision](https://huggin
 
 **Limitations.** The base encoder is English-oriented. Spanish and Japanese require separate measurement. The catalog pools judged products and relevance is incomplete. Product attributes such as size may be weakly represented in the embeddings. Unicode normalization only detects literal duplicates. This benchmark does not measure fairness, click response or business outcomes.
 
-**Evaluation and release.** Attach the exported model manifest, selected checkpoint, locked run configuration, dataset revision, metrics by locale, seed counts and failure analysis after held-out evaluation. No fine-tuned model is released with this card.
+**Pilot export.** The local safetensors export comes from E2, seed 17, after 20 optimizer steps. It includes a checkpoint SHA-256, model revision, data and configuration hashes. It predates epoch validation and best-model selection. See the [pilot record](evidence/pilot.md) for the hardware and recovery evidence.
+
+**Research release.** Attach the selected checkpoint, dataset revision, per-locale metrics, seed counts and failure analysis after held-out evaluation.
