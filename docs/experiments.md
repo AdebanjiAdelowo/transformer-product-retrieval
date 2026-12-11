@@ -16,27 +16,25 @@ Record source revision, Python and torch versions, T4 SKU and driver, data/confi
 
 ## Kaggle pilot
 
-Use a private GPU session with a single visible T4 where available and mount verified prepared data. Stage dependencies and the pinned model snapshot before starting the timer where the platform allows. Check driver compatibility with the locked CUDA 12.6 build using `nvidia-smi` and `torch.cuda.get_device_capability()`. Reserve time for archive export and use an outer wall-clock limit, since a cooperative training deadline only takes effect between optimizer steps. The commands below are the training and restore entry points for the pilot. Use different run directories for separate sessions.
+The Kaggle T4 accelerator allocates two GPUs. The scripts use one visible GPU, with both GPUs counted against the budget. Cap each of the two server-side sessions at 450 seconds, for a combined maximum of 30 accelerator-minutes. Stage the official release's LICENSE and NOTICE beside the pilot archives. The staging script includes a committed source snapshot and the verified train and validation inputs. The official test judgments stay local.
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0
-uv sync --locked --extra dense --extra cuda --python 3.12
-timeout 8m uv run --no-sync python -m product_retrieval train data/esci runs/pilot-cut \
-  --experiment E2 --seed 17 --device cuda --max-steps 20 --max-seconds 360
-uv run --no-sync python -m product_retrieval pack runs/pilot-cut runs/pilot-cut.zip
+uv run --no-sync python scripts/stage_kaggle_pilot.py data/esci runs/kaggle-staging \
+  --owner "$KAGGLE_USERNAME" --esci-license data/raw/LICENSE --esci-notice data/raw/NOTICE
+kaggle datasets create -p runs/kaggle-staging/input --keep-tabular
+kaggle datasets status "$KAGGLE_USERNAME/esci-retrieval-pilot-inputs"
+kaggle kernels push -p runs/kaggle-staging/cut --accelerator NvidiaTeslaT4 --timeout 450
 ```
 
-Transfer the archive through private storage and verify a separately recorded archive SHA-256 after transfer. Restore it in a fresh session with matching inputs and run 20 more steps. Use the same config and seed in a 40-step uninterrupted control. Compare the epoch/step, scheduler state, validation or probe retrieval metrics, and exact parameter tensors where deterministic CUDA operations permit. Report any mismatch and keep the full-training gate closed.
+The first session saves a checksummed 20-step checkpoint and a 40-step uninterrupted control. Wait for successful completion and confirm the archive is available before launching the second session. It mounts the first session's outputs, verifies the archive SHA-256, restores the training state, runs another 20 steps, and compares parameters, optimizer, RNG, scaler and scheduler state against the control. It then measures the validation build and retrieval time if the phase deadline permits.
 
 ```bash
-uv run --no-sync python -m product_retrieval restore runs/pilot-cut.zip runs/pilot-resume
-timeout 8m uv run --no-sync python -m product_retrieval train data/esci runs/pilot-resume \
-  --experiment E2 --seed 17 --device cuda --resume --max-steps 20 --max-seconds 360
-timeout 8m uv run --no-sync python -m product_retrieval train data/esci runs/pilot-control \
-  --experiment E2 --seed 17 --device cuda --max-steps 40 --max-seconds 360
+kaggle kernels status "$KAGGLE_USERNAME/esci-retrieval-pilot-cut"
+kaggle kernels push -p runs/kaggle-staging/resume --accelerator NvidiaTeslaT4 --timeout 450
+kaggle kernels status "$KAGGLE_USERNAME/esci-retrieval-pilot-resume"
 ```
 
-Total pilot GPU allocation, including startup and artifact transfers, must remain within 30 minutes. Use a single shared deadline across pilot sessions. If the measured throughput makes the control or export infeasible in the remaining time, stop and retain the evidence. Step-targeted pilot runs do not establish full validation cost. Time a bounded independent validation probe and account for candidate count, sequence length, and query count when extrapolating.
+If either session fails or times out, preserve the available evidence and account for its GPU allocation before any retry. A short training probe alone gives a step-time estimate. Include measured validation cost before projecting full-training cost. Use `scripts/pilot_evidence.py CONTROL RECOVERED` to recheck exported states. Add `--validation-seconds`, `--candidate-runs`, `--gpu-count` and `--pilot-gpu-hours` to estimate the full workload.
 
 ## Full experiment commands
 
