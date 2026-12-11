@@ -1,7 +1,7 @@
 """Run one phase of the bounded Kaggle T4 pilot.
 
 The staged kernel specifies PHASE as "cut" or "resume". Run both phases with a
-450-second platform cap since the T4 accelerator allocates two GPUs.
+server-side platform cap since the T4 accelerator allocates two GPUs.
 """
 
 import hashlib
@@ -13,10 +13,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from zipfile import ZipFile
 
 PHASE = "cut"
-LIMIT_SECONDS = 420
+LIMIT_SECONDS = 390
 
 
 def locate(filename: str) -> Path:
@@ -37,8 +36,8 @@ def main() -> None:
     project = Path(tempfile.mkdtemp(prefix="retrieval-pilot-"))
     outputs = work / "evidence"
     outputs.mkdir()
-    with ZipFile(locate("source.zip")) as archive:
-        archive.extractall(project)
+    source = locate("pyproject.toml").parent
+    shutil.copytree(source, project, dirs_exist_ok=True)
 
     env = os.environ | {
         "CUDA_VISIBLE_DEVICES": "0",
@@ -86,8 +85,14 @@ def main() -> None:
         "-c",
         "import torch; assert torch.cuda.get_device_capability() == (7, 5); print(torch.__version__)",
     )
-    data = str(project / "data")
-    cli("restore", str(locate("prepared.zip")), data)
+    manifest = locate("_sha256.json")
+    prepared = manifest.parent
+    checksums = json.loads(manifest.read_text())
+    if set(checksums) != {"audit.json", "catalog.json", "queries.json"}:
+        raise ValueError("Unexpected prepared dataset manifest")
+    if any(sha256(prepared / name) != checksum for name, checksum in checksums.items()):
+        raise ValueError("Mounted prepared dataset checksum mismatch")
+    data = str(prepared)
     train = ("--experiment", "E2", "--seed", "17", "--device", "cuda")
     if PHASE == "cut":
         cut, control = str(project / "cut"), str(outputs / "control")
