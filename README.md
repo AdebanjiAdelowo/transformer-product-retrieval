@@ -65,6 +65,7 @@ See the [experiment protocol and budget gates](docs/experiments.md) for training
 ## Build and serve an index
 
 ```bash
+export OMP_NUM_THREADS=1
 uv run --no-sync python -m product_retrieval index runs/e2/model-epoch-0 data/esci runs/index-v1
 uv run --no-sync python -m product_retrieval serve runs/index-v1
 curl 'http://127.0.0.1:8000/retrieve?q=trail+running+shoes&locale=us&k=10'

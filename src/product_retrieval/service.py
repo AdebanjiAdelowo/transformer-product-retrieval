@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated
 
 import faiss
@@ -20,24 +21,30 @@ def fingerprint(root: Path) -> dict[str, str]:
     }
 
 
-def build(model_path: Path, catalog: dict, output: Path) -> None:
+def build(model_path: Path, catalog: dict[str, dict[str, str]], output: Path) -> None:
+    if output.exists():
+        raise FileExistsError(output)
     model = SentenceTransformer(str(model_path), local_files_only=True, device="cpu")
-    output.mkdir(parents=True, exist_ok=False)
-    model.save_pretrained(str(output / "model"), safe_serialization=True)
-    for locale, products in catalog.items():
-        if not products:
-            continue
-        ids = sorted(products)
-        dimension = model.get_embedding_dimension()
-        index = faiss.IndexFlatIP(dimension)
-        for start in range(0, len(ids), 1024):
-            vectors = embed(model, [products[key] for key in ids[start : start + 1024]])
-            index.add(vectors)
-        faiss.write_index(index, str(output / f"{locale}.faiss"))
-        (output / f"{locale}.json").write_text(json.dumps(ids))
-    (output / "manifest.json").write_text(
-        json.dumps({"format": 1, "files": fingerprint(output)})
-    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        staged = Path(temp) / "bundle"
+        model.save_pretrained(str(staged / "model"), safe_serialization=True)
+        for locale, products in catalog.items():
+            if not products:
+                continue
+            ids = sorted(products)
+            index = faiss.IndexFlatIP(model.get_embedding_dimension())
+            for start in range(0, len(ids), 1024):
+                vectors = embed(
+                    model, [products[key] for key in ids[start : start + 1024]]
+                )
+                index.add(vectors)
+            faiss.write_index(index, str(staged / f"{locale}.faiss"))
+            (staged / f"{locale}.json").write_text(json.dumps(ids))
+        (staged / "manifest.json").write_text(
+            json.dumps({"format": 1, "files": fingerprint(staged)})
+        )
+        staged.rename(output)
 
 
 def app(root: Path) -> FastAPI:
