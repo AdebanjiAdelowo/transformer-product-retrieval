@@ -1,0 +1,71 @@
+# Transformer-Based Product Retrieval
+
+Retrieve e-commerce products with BM25 or a sentence-transformer bi-encoder.
+The research pipeline uses the [Amazon ESCI Shopping Queries Dataset](https://github.com/amazon-science/esci-data/tree/7916cdf6ab75a462e77f20ab40428a10923998d5), and the serving pipeline packages a local encoder with a versioned FAISS index.
+
+```mermaid
+flowchart LR
+    A[ESCI Parquet] --> B[Integrity and split audit]
+    B --> C[Locale catalogs and query judgments]
+    C --> D[BM25 and pretrained benchmarks]
+    C --> E[Contrastive training]
+    E --> F[Validation and export]
+    F --> D
+    D --> G[Metrics and paired intervals]
+    F --> H[FAISS bundle]
+    H --> I[FastAPI retrieval]
+```
+
+## Setup
+
+Use Python 3.12 and uv on Apple Silicon or Linux x86-64. The dense extra installs the encoder and serving stack. On Linux, add `--extra cpu` for CPU-only use. On a compatible Linux GPU host, add `--extra cuda` for the CUDA 12.6 build.
+
+```bash
+uv sync --locked --extra dense --python 3.12
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --no-sync pytest -q
+uv run --no-sync ruff check .
+```
+
+## Dataset and split policy
+
+The [pinned Apache-2.0 release](https://github.com/amazon-science/esci-data/blob/7916cdf6ab75a462e77f20ab40428a10923998d5/LICENSE) supplies the Task 1 subset through the `small_version` flag. It contains 1,118,011 judgments across 48,300 query IDs, with official train and test splits and three locales: US English, Spanish from Spain, and Japanese. Obtain the two Git LFS Parquet objects from the pinned release and place them in `data/raw`. The loader checks exact byte lengths and upstream SHA-256 digests, then validates labels, official counts, keys and joins. The sources CSV is optional provenance and unused by the benchmark.
+
+```bash
+uv run --no-sync python -m product_retrieval prepare data/raw data/esci
+```
+
+The official test partition is held out. Normalized text groups use Unicode NFKC, casefolding, and collapsed whitespace across locales. Training groups that overlap test are dropped, then a fixed SHA-256 rule assigns approximately 10% of the remaining groups to validation. Same-locale repeated normalized queries are merged and conflicting product judgments retain the highest gain with separate audit counts. The audit quantifies product ID and text duplication and cross-locale query overlap. Literal normalization cannot detect paraphrases or translations.
+
+Product reuse across partitions is allowed for warm-catalog evaluation. Training uses only training judgments and products appearing in those judgments, while validation ranks the union of products in train and validation in each locale. Final test ranks against the union of products across all retained partitions for that locale. Identical candidate universes are used for each method within each split. Since ESCI judgments are pooled, unjudged candidates receive zero gain, and scores are conditional on known judgments. These catalog results use a broader candidate universe than Amazon's judged-list ranking task.
+
+## Experiments
+
+```bash
+uv run --no-sync python -m product_retrieval evaluate data/esci runs/bm25-val.json --method bm25
+uv run --no-sync python -m product_retrieval evaluate data/esci runs/e0-val.json --method dense
+uv run --no-sync python -m product_retrieval compare runs/bm25-val.json runs/e0-val.json
+uv run --no-sync python -m product_retrieval report runs/report --scores runs/bm25-val.json runs/e0-val.json
+```
+
+| ID | Configuration |
+|---|---|
+| BM25 | Fixed parameters, Unicode words with Japanese character tokens |
+| E0 | Pinned pretrained MiniLM checkpoint |
+| E1 | Exact positives with masked in-batch contrastive negatives |
+| E2 | E1 plus the top BM25-ranked judged irrelevant product per training query |
+| E3 | Random judged irrelevant negatives and a separate half-data hard-negative ablation |
+| E4 | All three locales in training, with per-locale metrics on the same benchmark |
+
+Training masks known Exact, Substitute and Complement text matches as alternative negatives and masks other locales. In-batch pairs with no known judgment can still contain unlabeled positives. The protocol uses Recall@10/50/100 and MRR@10 with Exact relevance, plus NDCG@10 with direct gains of 1, 0.1, 0.01 and 0 for E/S/C/I. Queries without positives contribute zero to Exact metrics. Ties use product ID order. Paired bootstrap resamples normalized query groups and reports percentile intervals for metric differences.
+
+See the [experiment protocol and budget gates](docs/experiments.md) for training and checkpoint recovery. The [model card](docs/model-card.md) describes the encoder, intended use and limitations.
+
+## Build and serve an index
+
+```bash
+uv run --no-sync python -m product_retrieval index runs/e2/model-epoch-0 data/esci runs/index-v1
+uv run --no-sync python -m product_retrieval serve runs/index-v1
+curl 'http://127.0.0.1:8000/retrieve?q=trail+running+shoes&locale=us&k=10'
+```
+
+Use the selected export in the run's `best.json`. The bundle includes local model weights, locale-specific product mappings, and checksums for every model and index file. Load bundles from trusted sources. `/health` and retrieval responses expose the bundle version.
