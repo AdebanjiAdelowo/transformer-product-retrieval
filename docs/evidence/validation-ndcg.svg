@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="390" viewBox="0 0 720 390">
+<title>NDCG@10 by group (all, es, jp, us)</title><rect width="100%" height="100%" fill="white"/>
+<text x="60" y="24" font-size="17">NDCG@10 by group (all, es, jp, us)</text>
+<path d="M66 52H690" stroke="#ddd"/>
+<text x="6" y="56" font-size="11">1</text>
+<path d="M66 100H690" stroke="#ddd"/>
+<text x="6" y="104" font-size="11">0.8</text>
+<path d="M66 148H690" stroke="#ddd"/>
+<text x="6" y="152" font-size="11">0.6</text>
+<path d="M66 196H690" stroke="#ddd"/>
+<text x="6" y="200" font-size="11">0.4</text>
+<path d="M66 244H690" stroke="#ddd"/>
+<text x="6" y="248" font-size="11">0.2</text>
+<path d="M66 292H690" stroke="#ddd"/>
+<text x="6" y="296" font-size="11">0</text>
+<polyline points="72.00,207.03 275.33,194.60 478.67,205.33 682.00,210.92" fill="none" stroke="#245c87" stroke-width="2"/>
+<circle cx="72.0" cy="207.0331474597927" r="3" fill="#245c87"/>
+<circle cx="275.33333333333337" cy="194.59526564068514" r="3" fill="#245c87"/>
+<circle cx="478.6666666666667" cy="205.3290552394049" r="3" fill="#245c87"/>
+<circle cx="682.0" cy="210.92062525342868" r="3" fill="#245c87"/>
+<text x="72" y="348" fill="#245c87">esci-bm25-validation</text>
+<polyline points="72.00,231.45 275.33,225.51 478.67,269.24 682.00,219.97" fill="none" stroke="#a64522" stroke-width="2"/>
+<circle cx="72.0" cy="231.45150346797004" r="3" fill="#a64522"/>
+<circle cx="275.33333333333337" cy="225.50555421193798" r="3" fill="#a64522"/>
+<circle cx="478.6666666666667" cy="269.24031920105364" r="3" fill="#a64522"/>
+<circle cx="682.0" cy="219.96779400342024" r="3" fill="#a64522"/>
+<text x="72" y="368" fill="#a64522">esci-e0-validation</text>
+<text x="72" y="317" font-size="12">Observation 1</text><text x="690" y="317" text-anchor="end" font-size="12">4</text></svg>
