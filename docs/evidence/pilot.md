@@ -17,3 +17,9 @@ The [control log](pilot-control.jsonl) and [loss plot](pilot-training-loss.svg) 
 The 20-step archive was downloaded and checked against its recorded SHA-256. A local restore exported a safetensors model, and a fresh CPU process loaded it and generated a 384-dimensional embedding. The export is a provisional pilot checkpoint before best-model selection.
 
 The first Kaggle attempt failed before training because Kaggle expanded the uploaded ZIP files into directories. The corrected runner verified the mounted files against their SHA-256 manifest. The failure increased the reported account usage by about 0.01 GPU-hours. Each remaining session was capped at 420 seconds.
+
+## Cross-session recovery
+
+The separate Kaggle session verified the archive digest, resumed the 20-step checkpoint, and matched the uninterrupted control after optimizer step 40. The equality check covered model tensors, optimizer, scheduler, AMP scaler, CPU and CUDA RNG state, and training progress. See [recovery evidence](pilot-recovery.json).
+
+Full-catalog FP32 validation then exceeded the 287.85 seconds left in that phase. The timeout leaves a validation-duration lower bound and no completed metrics from that invocation. A separately approved sample-based timing probe estimates validation cost without additional training.

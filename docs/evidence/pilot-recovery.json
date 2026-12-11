@@ -1,0 +1,17 @@
+{
+  "recovery": "matched",
+  "verified_after_optimizer_step": 40,
+  "matched": [
+    "model",
+    "optimizer",
+    "scheduler",
+    "scaler",
+    "CPU RNG",
+    "CUDA RNG",
+    "training progress"
+  ],
+  "verification_log_wall_s": 102.687770208,
+  "validation": "timed out",
+  "validation_timeout_s": 287.84884758199996,
+  "timeout_log_wall_s": 390.890855144
+}

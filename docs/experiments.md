@@ -36,6 +36,12 @@ kaggle kernels status "$KAGGLE_USERNAME/esci-retrieval-pilot-resume"
 
 If either session fails or times out, preserve the available evidence and account for its GPU allocation before any retry. A short training probe alone gives a step-time estimate. Include measured validation cost before projecting full-training cost. Use `scripts/pilot_evidence.py CONTROL RECOVERED` to recheck exported states. Add `--validation-seconds`, `--candidate-runs`, `--gpu-count` and `--pilot-gpu-hours` to estimate the full workload.
 
+When full validation exceeds the pilot deadline, the staged `profile` kernel can measure sampled embeddings and full-width ranking to estimate validation cost. Use it only within the approved remaining pilot budget. Report the sample sizes, projected time and the full-pass lower bound together.
+
+```bash
+kaggle kernels push -p runs/kaggle-staging/profile --accelerator NvidiaTeslaT4 --timeout 270
+```
+
 ## Full experiment commands
 
 Run only after completing the budget gate. Omit the pilot step/time caps. Select exports via `best.json`; report every retained seed and dataset failure.
