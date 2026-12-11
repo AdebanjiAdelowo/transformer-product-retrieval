@@ -15,7 +15,7 @@ from transformers import BertConfig, BertModel, BertTokenizerFast  # noqa: E402
 from product_retrieval.data import Query  # noqa: E402
 from product_retrieval.dense import embed  # noqa: E402
 from product_retrieval.service import app, build  # noqa: E402
-from product_retrieval.training import train  # noqa: E402
+from product_retrieval.training import export_checkpoint, train  # noqa: E402
 
 
 @pytest.fixture
@@ -116,3 +116,13 @@ locales = ["us"]
         return embed(model, ["red shoes", "blue boots"])
 
     np.testing.assert_array_equal(saved(full), saved(recovered))
+    full_export, recovered_export = (
+        tmp_path / "full-export",
+        tmp_path / "recovered-export",
+    )
+    for run, output in ((full, full_export), (recovered, recovered_export)):
+        export_checkpoint(run / "latest.pt", output)
+    texts = ["red shoes", "blue boots"]
+    first = SentenceTransformer(str(full_export), local_files_only=True)
+    second = SentenceTransformer(str(recovered_export), local_files_only=True)
+    np.testing.assert_array_equal(embed(first, texts), embed(second, texts))

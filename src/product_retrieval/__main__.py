@@ -108,6 +108,7 @@ def parser() -> argparse.ArgumentParser:
         "pack": ("source", "archive"),
         "restore": ("archive", "target"),
         "index": ("model", "data", "output"),
+        "export-checkpoint": ("checkpoint", "output"),
         "serve": ("bundle",),
         "report": ("output",),
     }
@@ -173,6 +174,10 @@ def main() -> None:
             pack(args.source, args.archive)
         case "restore":
             restore(args.archive, args.target)
+        case "export-checkpoint":
+            from .training import export_checkpoint
+
+            export_checkpoint(args.checkpoint, args.output)
         case "index":
             from .service import build
 

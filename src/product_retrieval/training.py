@@ -8,6 +8,7 @@ import sys
 import time
 import tomllib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import psutil
 import torch
@@ -293,3 +294,36 @@ def train(
         offset = 0
         snapshot()
     log(event="complete", epoch=epoch, best_ndcg=best)
+
+
+def export_checkpoint(checkpoint: Path, output: Path) -> None:
+    """Export a trusted optimizer checkpoint for CPU inference."""
+    if output.exists():
+        raise FileExistsError(output)
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    identity = state["identity"]
+    spec = identity["model"]
+    model = SentenceTransformer(
+        spec["id"],
+        revision=spec["revision"],
+        device="cpu",
+        model_kwargs={"use_safetensors": True},
+    )
+    model.max_seq_length = spec["max_length"]
+    model.load_state_dict(state["model"])
+    model.eval()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        staged = Path(temp) / "model"
+        model.save_pretrained(str(staged), safe_serialization=True)
+        epoch, step, best, _, elapsed = state["progress"]
+        metadata = {
+            "checkpoint_sha256": digest(checkpoint),
+            "identity": identity,
+            "epoch": epoch,
+            "step_in_epoch": step,
+            "elapsed_s": elapsed,
+            "best_validation_ndcg": best if best >= 0 else None,
+        }
+        (staged / "export.json").write_text(json.dumps(metadata, indent=2))
+        staged.rename(output)
