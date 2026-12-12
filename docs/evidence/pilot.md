@@ -23,3 +23,41 @@ The first Kaggle attempt failed before training because Kaggle expanded the uplo
 The separate Kaggle session verified the archive digest, resumed the 20-step checkpoint, and matched the uninterrupted control after optimizer step 40. The equality check covered model tensors, optimizer, scheduler, AMP scaler, CPU and CUDA RNG state, and training progress. See [recovery evidence](pilot-recovery.json).
 
 Full-catalog FP32 validation then exceeded the 287.85 seconds left in that phase. The timeout leaves a validation-duration lower bound and no completed metrics from that invocation. A separately approved sample-based timing probe estimates validation cost without additional training.
+
+## Validation cost profile
+
+The probe ran on one visible T4. It embedded 8,192 sampled products per locale (sample seed 2026) and ranked 160 sampled validation queries per locale against a full-width matrix. Times were scaled linearly to the full catalog and query counts.
+
+| Locale | Products | Validation queries | Projected embedding | Projected ranking |
+|---|---:|---:|---:|---:|
+| es | 123,113 | 554 | 76.3 s | 1.2 s |
+| jp | 171,334 | 722 | 110.4 s | 2.1 s |
+| us | 351,867 | 2,089 | 172.4 s | 11.3 s |
+| **Total** | **646,314** | **3,365** | **359.0 s** | **14.6 s** |
+
+One full validation pass is projected at 373.6 s, excluding the probe's 11.2 s of setup. This is consistent with the 287.85 s lower bound from the timed-out pass. It is an extrapolation from one sample per locale, and no full T4 validation pass has completed.
+
+## Full-training budget estimate
+
+These figures use the formula in `scripts/pilot_evidence.py`, with validation after each of three epochs, both allocated T4s counted, and a 25% contingency for checkpointing, transfer and step-time variation.
+
+| Quantity | Estimate |
+|---|---:|
+| Initialization | 16.5 s |
+| Optimizer steps, three epochs | 846.5 s |
+| Validation, three passes | 1,120.8 s |
+| Wall time per E2 run | 33.1 min |
+| GPU-hours per run, before contingency | 1.10 |
+| GPU-hours per run, with contingency | 1.38 |
+| Pilot GPU-hours already used | about 0.38 |
+
+Pilot usage is derived from the final log timestamps of the three sessions (661.1 s in total, counted for two GPUs) plus the 0.01 GPU-hours from the failed first attempt. Kaggle's account usage is authoritative and may differ.
+
+| Full runs | Total GPU-hours, including pilot | Within the 8-hour budget |
+|---:|---:|---|
+| 2 (E1 and E2, one seed) | 3.13 | Yes |
+| 4 (E1 and E2, two seeds) | 5.89 | Yes |
+| 5 | 7.27 | Yes |
+| 6 (E1 and E2, three seeds) | 8.64 | No |
+
+The totals assume that E1 costs the same as E2, since E1 has not been timed. They exclude per-session environment setup, E3, E4 and test evaluation. Early stopping could reduce the cost. Full experiments remain pending explicit approval.
