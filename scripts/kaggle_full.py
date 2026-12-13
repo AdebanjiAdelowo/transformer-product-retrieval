@@ -16,6 +16,8 @@ import sys
 import tempfile
 import time
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 SOURCE = ""
@@ -64,6 +66,37 @@ def collect(run: Path, output: Path) -> dict:
     return {"complete": complete, "last_event": events[-1], "best": best}
 
 
+def verify_archive(path: Path) -> None:
+    """Reread a packed archive and check every member against its manifest."""
+    with zipfile.ZipFile(path) as archive:
+        checksums = json.loads(archive.read("_sha256.json"))
+        if not checksums or set(archive.namelist()) != {*checksums, "_sha256.json"}:
+            raise ValueError(f"Archive manifest does not match contents: {path}")
+        for name, expected in checksums.items():
+            with archive.open(name) as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                    raise ValueError(f"Archive checksum mismatch: {path}: {name}")
+
+
+@contextmanager
+def workspace() -> Iterator[Path]:
+    """Yield a temporary project folder, deleted only if the block succeeds."""
+    project = Path(tempfile.mkdtemp(prefix="retrieval-full-"))
+    # Printed up front so that the path is known even if the process is killed.
+    print(f"Temporary project folder: {project}", flush=True)
+    try:
+        yield project
+    except BaseException:
+        print(f"Run did not finish; kept {project}", flush=True)
+        raise
+    try:
+        shutil.rmtree(project)
+    except OSError as error:
+        print(f"Outputs are verified, but {project} remains: {error}", flush=True)
+    else:
+        print(f"Outputs are verified; deleted {project}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=Path("/kaggle/input"))
@@ -73,14 +106,19 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int)
     args = parser.parse_args()
     start = time.monotonic()
+    data = verified_data(args.input).resolve()
+    with workspace() as project:
+        run_experiments(args, data, project, start)
 
+
+def run_experiments(
+    args: argparse.Namespace, data: Path, project: Path, start: float
+) -> None:
     def remaining() -> float:
         return args.limit_seconds - (time.monotonic() - start)
 
-    data = verified_data(args.input).resolve()
     evidence = (args.output / "evidence").resolve()
     evidence.mkdir(parents=True)
-    project = Path(tempfile.mkdtemp(prefix="retrieval-full-"))
     with zipfile.ZipFile(io.BytesIO(base64.b64decode(SOURCE))) as archive:
         archive.extractall(project)
 
@@ -145,6 +183,7 @@ def main() -> None:
                 *run_python,
                 *("-m", "product_retrieval", "pack", str(output), str(archive_path)),
             )
+            verify_archive(archive_path)
             outcome["archive_sha256"] = sha256(archive_path)
             for path in output.iterdir():
                 if path.is_dir():
@@ -165,9 +204,13 @@ def main() -> None:
             indent=2,
         )
     )
-    failed = [name for name, result in results.items() if result["exit"] != 0]
+    failed = [
+        name
+        for name, result in results.items()
+        if result["exit"] != 0 or "archive_sha256" not in result
+    ]
     if failed:
-        raise SystemExit(f"Training did not exit cleanly: {', '.join(failed)}")
+        raise SystemExit(f"Training or export failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
