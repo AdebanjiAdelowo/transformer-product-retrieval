@@ -52,7 +52,7 @@ uv run --no-sync python -m product_retrieval evaluate data/esci runs/e2-test.jso
   --method dense --split test --device cuda --model runs/e2-seed17/model-epoch-0
 ```
 
-The Kaggle runner trains E1 and E2 concurrently, with one T4 each, since both accelerators are billed for the whole session. It stops itself after 3,300 seconds, and the 3,600-second platform cap limits the session to 2.0 GPU-hours. Training pauses with a resumable checkpoint if too little time remains for a final validation pass.
+The Kaggle runner trains E1 and E2 concurrently, with one T4 each, since the session allocates both. This project counts both accelerators against its GPU-hour budget. Kaggle's reported quota usage tracks session time. The runner stops itself after 3,300 seconds, and the 3,600-second platform cap limits the session to 2.0 GPU-hours. Training pauses with a resumable checkpoint if too little time remains for a final validation pass.
 
 ```bash
 uv run --no-sync python scripts/stage_kaggle_full.py runs/kaggle-full-seed17 --owner "$KAGGLE_USERNAME"

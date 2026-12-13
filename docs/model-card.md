@@ -8,4 +8,6 @@ The encoder starts from [all-MiniLM-L6-v2 at its pinned revision](https://huggin
 
 **Pilot export.** The local safetensors export comes from E2, seed 17, after 20 optimizer steps. It includes a checkpoint SHA-256, model revision, data and configuration hashes. It predates epoch validation and best-model selection. See the [pilot record](evidence/pilot.md) for the hardware and recovery evidence.
 
+**Fine-tuned checkpoints.** E1 and E2 were trained on US English with seed 17. On validation, E1 reached 0.2858 NDCG@10 overall, compared with 0.2523 for the pretrained encoder and 0.3540 for BM25. Fine-tuning left Japanese quality far below BM25. See the [fine-tuning report](evidence/full-seed17.md) for per-locale results and intervals.
+
 **Research release.** Attach the selected checkpoint, dataset revision, per-locale metrics, seed counts and failure analysis after held-out evaluation.
