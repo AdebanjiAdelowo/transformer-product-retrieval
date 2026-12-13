@@ -1,4 +1,4 @@
-"""Train E1 and E2 concurrently, one per T4, inside a single capped Kaggle session.
+"""Train two experiments concurrently, one per T4, inside a single capped Kaggle session.
 
 The staging script fills SOURCE and REVISION from a committed source snapshot.
 Training pauses early enough to leave time for a final validation pass and export.
@@ -21,7 +21,7 @@ from pathlib import Path
 SOURCE = ""
 REVISION = ""
 SEED = 17
-EXPERIMENTS = ("E1", "E2")
+EXPERIMENTS = ["E1", "E2"]
 LIMIT_SECONDS = 3300
 # Reserve for a validation pass that starts just before the training limit, plus export.
 RESERVE_SECONDS = 720

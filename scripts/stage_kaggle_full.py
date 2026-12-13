@@ -14,7 +14,7 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def fill(script: str, name: str, default: str | int, value: str | int) -> str:
+def fill(script: str, name: str, default: object, value: object) -> str:
     placeholder = f"\n{name} = {json.dumps(default)}\n"
     if script.count(placeholder) != 1:
         raise ValueError(f"Expected one {name} placeholder")
@@ -25,6 +25,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--owner", required=True)
+    parser.add_argument("--experiments", nargs=2, default=["E1", "E2"])
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--limit-seconds", type=int, default=3300)
     args = parser.parse_args()
@@ -34,10 +35,13 @@ def main() -> None:
     script = fill(script, "SOURCE", "", base64.b64encode(archive).decode())
     script = fill(script, "REVISION", "", revision)
     script = fill(script, "SEED", 17, args.seed)
+    script = fill(script, "EXPERIMENTS", ["E1", "E2"], args.experiments)
     script = fill(script, "LIMIT_SECONDS", 3300, args.limit_seconds)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "full.py").write_text(script)
-    title = f"ESCI Retrieval Full Seed{args.seed}"
+    label = " ".join(args.experiments).replace("_", " ")
+    label = "" if args.experiments == ["E1", "E2"] else f"{label} "
+    title = f"ESCI Retrieval Full {label}Seed{args.seed}"
     (args.output / "kernel-metadata.json").write_text(
         json.dumps(
             {

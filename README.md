@@ -54,7 +54,8 @@ uv run --no-sync python -m product_retrieval report runs/report --scores runs/bm
 | E1 | Exact positives with masked in-batch contrastive negatives |
 | E2 | E1 plus the top BM25-ranked judged irrelevant product per training query |
 | E3 | Random judged irrelevant negatives and a separate half-data hard-negative ablation |
-| E4 | All three locales in training, with per-locale metrics on the same benchmark |
+| E4 | E2 with all three locales in training, with per-locale metrics on the same benchmark |
+| E4 in-batch | E1 with all three locales in training |
 
 Training masks known Exact, Substitute and Complement text matches as alternative negatives and masks other locales. In-batch pairs with no known judgment can still contain unlabeled positives. The protocol uses Recall@10/50/100 and MRR@10 with Exact relevance, plus NDCG@10 with direct gains of 1, 0.1, 0.01 and 0 for E/S/C/I. Queries without positives contribute zero to Exact metrics. Ties use product ID order. Paired bootstrap resamples normalized query groups and reports percentile intervals for metric differences.
 

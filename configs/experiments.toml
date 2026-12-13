@@ -37,3 +37,8 @@ locales = ["us"]
 negative = "hard"
 fraction = 1.0
 locales = ["us", "es", "jp"]
+
+[experiment.E4_in_batch]
+negative = "in_batch"
+fraction = 1.0
+locales = ["us", "es", "jp"]

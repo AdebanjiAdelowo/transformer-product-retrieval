@@ -83,6 +83,14 @@ The E4 pairs are 163,073 US English, 86,682 Japanese and 57,050 Spanish. The upp
 
 The second T4 is allocated either way, so a second all-locale model can train in the same session without raising the cap. Previous sessions used about 2.7 GPU-hours, so a capped E4 session would bring the total to at most about 5.1 of 8.
 
+The approved session pairs E4 with `E4_in_batch`, which applies the E1 objective to all three locales. Each model then has an English-only counterpart with the same negatives: E2 for E4, and E1 for `E4_in_batch`. Adding this configuration changes the recorded configuration hash; the earlier experiment definitions and training settings are unchanged.
+
+```bash
+uv run --no-sync python scripts/stage_kaggle_full.py runs/kaggle-full-e4-seed17 \
+  --owner "$KAGGLE_USERNAME" --experiments E4 E4_in_batch --limit-seconds 4200
+kaggle kernels push -p runs/kaggle-full-e4-seed17 --accelerator NvidiaTeslaT4 --timeout 4380
+```
+
 **Tokenizer limit.** The pinned encoder uses an English vocabulary. In Japanese, 17% of validation query tokens and 19% of product tokens (20,000 sampled products) map to the unknown token; 58% of queries contain at least one, and 5% contain nothing else. US English and Spanish queries have none. E4 can measure the effect of training language, but it cannot recover this lost text.
 
 Checkpoints are saved at optimizer-step boundaries and contain model, optimizer, RNG, scheduler and scaler state. Resume validates hashes and run identity. Only restore trusted archives and checkpoints.
