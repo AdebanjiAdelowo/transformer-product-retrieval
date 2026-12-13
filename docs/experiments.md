@@ -61,4 +61,28 @@ kaggle kernels push -p runs/kaggle-full-seed17 --accelerator NvidiaTeslaT4 --tim
 
 Use `--seed` and `--limit-seconds` to stage another seed or a shorter session, and keep the platform `--timeout` at least 180 seconds above the script limit. The seed 29 session uses a 2,700-second script limit and a 2,880-second platform cap, for at most 1.6 GPU-hours.
 
+## E4 cost estimate
+
+E4 trains with hard negatives on all three locales. Pair counts come from the prepared training split. Step time comes from a linear fit of the four measured E1 and E2 runs against padded token and text counts. Reapplied to those runs, the fit gives epoch times from 4% below to 1% above the measured values.
+
+| Quantity | E2 (measured) | E4 (projected) |
+|---|---:|---:|
+| Training pairs | 163,073 | 306,805 |
+| Optimizer steps per epoch | 1,275 | 2,397 |
+| Padded tokens per step | about 14,900 | about 21,600 |
+| Training time per epoch | 303 to 309 s | 656 to 834 s |
+| Validation pass | 395 to 404 s | about 400 s |
+
+The E4 pairs are 163,073 US English, 86,682 Japanese and 57,050 Spanish. The upper training time assumes that step time grows in proportion to tokens, since E4 batches are larger than any measured. The seed 17 and 29 sessions spent about 80 s outside the longer training process.
+
+| Session outcome | Wall time | GPU-hours, both T4s counted |
+|---|---:|---:|
+| Stops after two epochs | 38 to 43 min | 1.3 to 1.5 |
+| Runs three epochs | 55 to 64 min | 1.8 to 2.2 |
+| Proposed cap (4,200 s script, 4,380 s platform) | 73 min | 2.43 |
+
+The second T4 is allocated either way, so a second all-locale model can train in the same session without raising the cap. Previous sessions used about 2.7 GPU-hours, so a capped E4 session would bring the total to at most about 5.1 of 8.
+
+**Tokenizer limit.** The pinned encoder uses an English vocabulary. In Japanese, 17% of validation query tokens and 19% of product tokens (20,000 sampled products) map to the unknown token; 58% of queries contain at least one, and 5% contain nothing else. US English and Spanish queries have none. E4 can measure the effect of training language, but it cannot recover this lost text.
+
 Checkpoints are saved at optimizer-step boundaries and contain model, optimizer, RNG, scheduler and scaler state. Resume validates hashes and run identity. Only restore trusted archives and checkpoints.
