@@ -14,26 +14,30 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def fill(script: str, name: str, value: str) -> str:
-    placeholder = f'\n{name} = ""\n'
+def fill(script: str, name: str, default: str | int, value: str | int) -> str:
+    placeholder = f"\n{name} = {json.dumps(default)}\n"
     if script.count(placeholder) != 1:
         raise ValueError(f"Expected one {name} placeholder")
-    return script.replace(placeholder, f'\n{name} = "{value}"\n')
+    return script.replace(placeholder, f"\n{name} = {json.dumps(value)}\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--owner", required=True)
+    parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--limit-seconds", type=int, default=3300)
     args = parser.parse_args()
     revision = git("rev-parse", "HEAD").decode().strip()
     archive = git("archive", "--format=zip", revision, *SOURCE_PATHS)
     script = git("show", f"{revision}:scripts/kaggle_full.py").decode()
-    script = fill(script, "SOURCE", base64.b64encode(archive).decode())
-    script = fill(script, "REVISION", revision)
+    script = fill(script, "SOURCE", "", base64.b64encode(archive).decode())
+    script = fill(script, "REVISION", "", revision)
+    script = fill(script, "SEED", 17, args.seed)
+    script = fill(script, "LIMIT_SECONDS", 3300, args.limit_seconds)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "full.py").write_text(script)
-    title = "ESCI Retrieval Full Seed17"
+    title = f"ESCI Retrieval Full Seed{args.seed}"
     (args.output / "kernel-metadata.json").write_text(
         json.dumps(
             {

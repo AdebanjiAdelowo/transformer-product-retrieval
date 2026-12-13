@@ -59,4 +59,6 @@ uv run --no-sync python scripts/stage_kaggle_full.py runs/kaggle-full-seed17 --o
 kaggle kernels push -p runs/kaggle-full-seed17 --accelerator NvidiaTeslaT4 --timeout 3600
 ```
 
+Use `--seed` and `--limit-seconds` to stage another seed or a shorter session, and keep the platform `--timeout` at least 180 seconds above the script limit. The seed 29 session uses a 2,700-second script limit and a 2,880-second platform cap, for at most 1.6 GPU-hours.
+
 Checkpoints are saved at optimizer-step boundaries and contain model, optimizer, RNG, scheduler and scaler state. Resume validates hashes and run identity. Only restore trusted archives and checkpoints.
