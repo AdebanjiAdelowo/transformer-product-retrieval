@@ -1,6 +1,6 @@
 # E1 and E2 fine-tuning, seed 17
 
-Both models were trained on US English data only and evaluated on the full validation catalog in all three locales. The results cover one training seed. The official test split was not used.
+Both models were trained on US English data only and evaluated on the full validation catalog in all three locales. The results cover one training seed. The [two-seed report](full-seeds.md) adds seed 29 and shows which findings held. The official test split was not used.
 
 ## Validation quality
 
