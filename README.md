@@ -59,7 +59,7 @@ uv run --no-sync python -m product_retrieval report runs/report --scores runs/bm
 
 Training masks known Exact, Substitute and Complement text matches as alternative negatives and masks other locales. In-batch pairs with no known judgment can still contain unlabeled positives. The protocol uses Recall@10/50/100 and MRR@10 with Exact relevance, plus NDCG@10 with direct gains of 1, 0.1, 0.01 and 0 for E/S/C/I. Queries without positives contribute zero to Exact metrics. Ties use product ID order. Paired bootstrap resamples normalized query groups and reports percentile intervals for metric differences.
 
-The [baseline validation report](docs/evidence/validation-baselines.md) includes retrieval metrics, latency, memory, paired intervals and per-locale failure counts. The [fine-tuning report](docs/evidence/full-seeds.md) compares E1 and E2 with both baselines on validation data for two training seeds.
+The [baseline validation report](docs/evidence/validation-baselines.md) includes retrieval metrics, latency, memory, paired intervals and per-locale failure counts. The [fine-tuning report](docs/evidence/full-seeds.md) compares E1 and E2 with both baselines on validation data for two training seeds. The [all-locale report](docs/evidence/full-e4.md) measures the effect of adding Spanish and Japanese training data.
 
 See the [experiment protocol and budget gates](docs/experiments.md) for training and checkpoint recovery. The [model card](docs/model-card.md) describes the encoder, intended use and limitations.
 

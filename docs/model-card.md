@@ -10,4 +10,6 @@ The encoder starts from [all-MiniLM-L6-v2 at its pinned revision](https://huggin
 
 **Fine-tuned checkpoints.** E1 and E2 were trained on US English with seeds 17 and 29. On validation, E1 reached 0.2858 and 0.2907 NDCG@10 overall and E2 reached 0.2721 and 0.2713, compared with 0.2523 for the pretrained encoder and 0.3540 for BM25. Fine-tuning left Japanese quality far below BM25. See the [fine-tuning report](evidence/full-seeds.md) for per-locale results and intervals.
 
+**All-locale checkpoints.** E4 and E4 in-batch were trained on US English, Spanish and Japanese with seed 17. E4 in-batch has the highest validation NDCG@10 of the fine-tuned models, 0.3192 overall, with 0.3387 in US English, 0.3951 in Spanish and 0.2047 in Japanese. BM25 remains ahead overall because of Japanese, where the English vocabulary maps part of the text to an unknown token. See the [all-locale report](evidence/full-e4.md).
+
 **Research release.** Attach the selected checkpoint, dataset revision, per-locale metrics, seed counts and failure analysis after held-out evaluation.
