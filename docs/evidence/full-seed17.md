@@ -73,7 +73,7 @@ Queries with no judged Exact product in the top ten:
 | Training process time | 2,024 s | 1,445 s |
 | Peak allocated GPU memory | 862 MiB | 1,106 MiB |
 
-Bold marks the selected export. Early stopping ended E2 after its second epoch. The loss curves are not directly comparable, because E2 scores additional hard negatives in each batch.
+Bold marks the selected export. Early stopping ended E2 after its second epoch. The loss curves are not directly comparable, because E2 scores additional hard negatives in each batch. The sharp drops at epoch ends come from the final step, which contains a single training pair.
 
 ![Training loss](full-seed17-loss.svg)
 
