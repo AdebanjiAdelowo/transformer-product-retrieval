@@ -91,7 +91,7 @@ uv run --no-sync python scripts/stage_kaggle_full.py runs/kaggle-full-e4-seed17 
 kaggle kernels push -p runs/kaggle-full-e4-seed17 --accelerator NvidiaTeslaT4 --timeout 4380
 ```
 
-Both runs stopped after two epochs. The session used 1.32 GPU-hours, within the two-epoch projection. See the [all-locale report](evidence/full-e4.md).
+Both runs stopped after two epochs. The session used 1.32 GPU-hours, within the two-epoch projection. The seed 29 session used 1.68 GPU-hours, because E4 in-batch ran for three epochs. See the [all-locale report](evidence/full-e4-seeds.md).
 
 **Tokenizer limit.** The pinned encoder uses an English vocabulary. In Japanese, 17% of validation query tokens and 19% of product tokens (20,000 sampled products) map to the unknown token; 58% of queries contain at least one, and 5% contain nothing else. US English and Spanish queries have none. E4 can measure the effect of training language, but it cannot recover this lost text.
 

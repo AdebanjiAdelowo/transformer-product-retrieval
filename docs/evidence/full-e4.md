@@ -5,7 +5,7 @@ Training on US English, Spanish and Japanese improved Spanish and Japanese retri
 - **E4** uses hard negatives. Its English-only counterpart is E2.
 - **E4 in-batch** uses in-batch negatives only. Its English-only counterpart is E1.
 
-All models use seed 17 and were evaluated on the full validation catalog. The all-locale results cover one training seed. The official test split was not used.
+All models use seed 17 and were evaluated on the full validation catalog. The all-locale results cover one training seed. The [two-seed report](full-e4-seeds.md) adds seed 29. The official test split was not used.
 
 ## Validation quality
 
