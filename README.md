@@ -63,11 +63,29 @@ The [baseline validation report](docs/evidence/validation-baselines.md) includes
 
 See the [experiment protocol and budget gates](docs/experiments.md) for training and checkpoint recovery. The [model card](docs/model-card.md) describes the encoder, intended use and limitations.
 
+## Held-out results
+
+The final model is E4 in-batch. It was selected on validation data, and the [test plan](docs/evidence/test-plan.md) was fixed before scoring. NDCG@10 on 14,495 official test queries over 883,500 products, with fine-tuned models averaged over two training seeds:
+
+| Method | All | US English | Spanish | Japanese |
+|---|---:|---:|---:|---:|
+| BM25 | 0.3230 | 0.3046 | 0.3552 | 0.3510 |
+| E0, pretrained | 0.2235 | 0.2666 | 0.2217 | 0.1012 |
+| E1, US English training | 0.2567 | 0.3081 | 0.2554 | 0.1101 |
+| E4 in-batch, all-locale training | 0.2801 | 0.2992 | 0.3263 | 0.1897 |
+
+- BM25 scores higher than the final model overall and in every locale. The US English gap is 0.005, and the Japanese gap is 0.161.
+- The final model improves on the pretrained encoder in every locale.
+- In US English, the final model reaches 0.581 Recall@100, compared with 0.533 for BM25.
+- Adding Spanish and Japanese training data improves both locales and lowers US English NDCG@10 by 0.009.
+
+The encoder uses an English vocabulary that maps part of the Japanese text to an unknown token. The [test report](docs/evidence/test.md) includes paired intervals, per-seed scores, failure counts and runtime. No results are reported for E3.
+
 ## Build and serve an index
 
 ```bash
 export OMP_NUM_THREADS=1
-uv run --no-sync python -m product_retrieval index runs/e2/model-epoch-0 data/esci runs/index-v1
+uv run --no-sync python -m product_retrieval index runs/e4-in-batch-seed17/model-epoch-0 data/esci runs/index-v1
 uv run --no-sync python -m product_retrieval serve runs/index-v1
 curl 'http://127.0.0.1:8000/retrieve?q=trail+running+shoes&locale=us&k=10'
 ```

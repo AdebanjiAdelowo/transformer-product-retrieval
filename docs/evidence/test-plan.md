@@ -1,6 +1,6 @@
 # Held-out test plan
 
-This plan was committed before any score was computed on the official test split. Model choice used validation data only.
+This plan was committed before any score was computed on the official test split. Model choice used validation data only. The results are in the [held-out test report](test.md).
 
 ## Final model
 
