@@ -93,6 +93,6 @@ kaggle kernels push -p runs/kaggle-full-e4-seed17 --accelerator NvidiaTeslaT4 --
 
 Both runs stopped after two epochs. The session used 1.32 GPU-hours, within the two-epoch projection. The seed 29 session used 1.68 GPU-hours, because E4 in-batch ran for three epochs. See the [all-locale report](evidence/full-e4-seeds.md).
 
-**Tokenizer limit.** The pinned encoder uses an English vocabulary. In Japanese, 17% of validation query tokens and 19% of product tokens (20,000 sampled products) map to the unknown token; 58% of queries contain at least one, and 5% contain nothing else. US English and Spanish queries have none. E4 can measure the effect of training language, but it cannot recover this lost text.
+**Tokenizer limit.** The pinned encoder uses an English vocabulary. In Japanese, 17% of validation query tokens and 19% of product tokens (20,000 sampled products) map to the unknown token; 58% of queries contain at least one, and 5% contain nothing else. One US English query contains only unknown tokens, and no Spanish query contains any. E4 can measure the effect of training language, but it cannot recover this lost text.
 
 Checkpoints are saved at optimizer-step boundaries and contain model, optimizer, RNG, scheduler and scaler state. Resume validates hashes and run identity. Only restore trusted archives and checkpoints.

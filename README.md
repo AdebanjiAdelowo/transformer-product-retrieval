@@ -79,7 +79,7 @@ The final model is E4 in-batch. It was selected on validation data, and the [tes
 - In US English, the final model reaches 0.581 Recall@100, compared with 0.533 for BM25.
 - Adding Spanish and Japanese training data improves both locales and lowers US English NDCG@10 by 0.009.
 
-The encoder uses an English vocabulary that maps part of the Japanese text to an unknown token. The [test report](docs/evidence/test.md) includes paired intervals, per-seed scores, failure counts and runtime. No results are reported for E3.
+The encoder uses an English vocabulary that maps part of the Japanese text to an unknown token. The [test report](docs/evidence/test.md) includes paired intervals, per-seed scores, failure counts and runtime. No results are reported for E3. The [index check](docs/evidence/index.md) covers the full-catalog build, served results and Japanese queries that the encoder cannot read.
 
 ## Build and serve an index
 
