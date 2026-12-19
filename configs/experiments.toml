@@ -23,16 +23,6 @@ negative = "hard"
 fraction = 1.0
 locales = ["us"]
 
-[experiment.E3_random]
-negative = "random"
-fraction = 1.0
-locales = ["us"]
-
-[experiment.E3_half]
-negative = "hard"
-fraction = 0.5
-locales = ["us"]
-
 [experiment.E4]
 negative = "hard"
 fraction = 1.0

@@ -53,7 +53,6 @@ uv run --no-sync python -m product_retrieval report runs/report --scores runs/bm
 | E0 | Pinned pretrained MiniLM checkpoint |
 | E1 | Exact positives with masked in-batch contrastive negatives |
 | E2 | E1 plus the top BM25-ranked judged irrelevant product per training query |
-| E3 | Random judged irrelevant negatives and a separate half-data hard-negative ablation |
 | E4 | E2 with all three locales in training, with per-locale metrics on the same benchmark |
 | E4 in-batch | E1 with all three locales in training |
 
@@ -79,7 +78,7 @@ The final model is E4 in-batch. It was selected on validation data, and the [tes
 - In US English, the final model reaches 0.581 Recall@100, compared with 0.533 for BM25.
 - Adding Spanish and Japanese training data improves both locales and lowers US English NDCG@10 by 0.009.
 
-The encoder uses an English vocabulary that maps part of the Japanese text to an unknown token. The [test report](docs/evidence/test.md) includes paired intervals, per-seed scores, failure counts and runtime. No results are reported for E3. The [index check](docs/evidence/index.md) covers the full-catalog build, served results and Japanese queries that the encoder cannot read.
+The encoder uses an English vocabulary that maps part of the Japanese text to an unknown token. The [test report](docs/evidence/test.md) includes paired intervals, per-seed scores, failure counts and runtime. The [index check](docs/evidence/index.md) covers the full-catalog build, served results and Japanese queries that the encoder cannot read.
 
 ## Build and serve an index
 

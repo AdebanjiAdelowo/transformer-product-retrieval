@@ -85,6 +85,8 @@ The second T4 is allocated either way, so a second all-locale model can train in
 
 The approved session pairs E4 with `E4_in_batch`, which applies the E1 objective to all three locales. Each model then has an English-only counterpart with the same negatives: E2 for E4, and E1 for `E4_in_batch`. Adding this configuration changes the recorded configuration hash; the earlier experiment definitions and training settings are unchanged.
 
+The unrun E3 definitions, random negatives and a half-data hard-negative ablation, were later removed from the configuration. This changes the configuration hash again. Recorded runs keep the hash of the file they used, and the remaining experiment definitions are unchanged.
+
 ```bash
 uv run --no-sync python scripts/stage_kaggle_full.py runs/kaggle-full-e4-seed17 \
   --owner "$KAGGLE_USERNAME" --experiments E4 E4_in_batch --limit-seconds 4200

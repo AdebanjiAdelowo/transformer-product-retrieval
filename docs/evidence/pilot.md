@@ -60,4 +60,4 @@ Pilot usage is derived from the final log timestamps of the three sessions (661.
 | 5 | 7.27 | Yes |
 | 6 (E1 and E2, three seeds) | 8.64 | No |
 
-The totals assume that E1 costs the same as E2, since E1 has not been timed. They exclude per-session environment setup, E3, E4 and test evaluation. Early stopping could reduce the cost. Full experiments remain pending explicit approval.
+The totals assume that E1 costs the same as E2, since E1 has not been timed. They exclude per-session environment setup, E4 and test evaluation. Early stopping could reduce the cost. Full experiments remain pending explicit approval.
