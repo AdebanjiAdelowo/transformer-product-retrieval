@@ -105,6 +105,6 @@ Bold marks the selected export. Each model selected the same epoch as with seed 
 
 ## Session and provenance
 
-Both seed 29 models trained concurrently from commit `701c64f` in one private Kaggle session, with one Tesla T4 each. The training code, configuration and data match seed 17, and the recorded run identities differ only in the seed. The session script took 2,037.8 s. Counting both accelerators, the 2,043.3 s session log corresponds to 1.14 GPU-hours.
+Both seed 29 models trained concurrently from commit `52a5f1e` in one private Kaggle session, with one Tesla T4 each. The training code, configuration and data match seed 17, and the recorded run identities differ only in the seed. The session script took 2,037.8 s. Counting both accelerators, the 2,043.3 s session log corresponds to 1.14 GPU-hours.
 
 Both downloaded archives matched their recorded SHA-256 digests. The tables come from a separate CPU evaluation of the restored exports with the same protocol and data hashes as the baselines. Its overall NDCG@10 agrees with the Kaggle validation within 0.0002 for both models. Interval data is in [full-seeds-bootstrap.json](full-seeds-bootstrap.json).

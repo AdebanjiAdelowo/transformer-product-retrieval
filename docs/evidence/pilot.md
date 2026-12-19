@@ -1,6 +1,6 @@
 # Kaggle T4 pilot evidence
 
-The private pilot used one visible Tesla T4 within a dual-T4 allocation. Both accelerators count toward the budget. The training code came from `6a014d2`, and the mount fix from `be17fbb`. Both phases used E2, seed 17, the locked CUDA 12.6 environment, and verified train/validation inputs. The held-out test judgments were retained locally.
+The private pilot used one visible Tesla T4 within a dual-T4 allocation. Both accelerators count toward the budget. The training code came from `f128e51`, and the mount fix from `6bea1fd`. Both phases used E2, seed 17, the locked CUDA 12.6 environment, and verified train/validation inputs. The held-out test judgments were retained locally.
 
 | Measurement | Observed value |
 |---|---:|
