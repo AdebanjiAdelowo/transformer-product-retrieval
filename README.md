@@ -90,3 +90,7 @@ curl 'http://127.0.0.1:8000/retrieve?q=trail+running+shoes&locale=us&k=10'
 ```
 
 Use the selected export in the run's `best.json`. The bundle includes local model weights, locale-specific product mappings, and checksums for every model and index file. Load bundles from trusted sources. `/health` and retrieval responses expose the bundle version.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The ESCI dataset and the all-MiniLM-L6-v2 encoder are separate works under the Apache-2.0 license. This repository does not include either of them.
