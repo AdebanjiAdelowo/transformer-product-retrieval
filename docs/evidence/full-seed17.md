@@ -79,6 +79,6 @@ Bold marks the selected export. Early stopping ended E2 after its second epoch. 
 
 ## Session and provenance
 
-Both models trained concurrently from commit `75b5e57` in one private Kaggle session, with one Tesla T4 each and sharing the host CPU. The session script took 2,100.8 s. Counting both accelerators, the 2,106.5 s session log corresponds to 1.17 GPU-hours. Kaggle's reported quota usage rose by 0.59 hours, which matches session time and does not multiply by the two GPUs.
+Both models trained concurrently from commit `3d2859c` in one private Kaggle session, with one Tesla T4 each and sharing the host CPU. The session script took 2,100.8 s. Counting both accelerators, the 2,106.5 s session log corresponds to 1.17 GPU-hours. Kaggle's reported quota usage rose by 0.59 hours, which matches session time and does not multiply by the two GPUs.
 
 Both downloaded archives matched their recorded SHA-256 digests. The tables above come from a separate CPU evaluation of the restored exports on an Apple Silicon host, using the same protocol, data hashes and device type as the baselines. Its overall NDCG@10 agrees with the Kaggle validation within 0.0002 for both models. Interval data is in [full-seed17-bootstrap.json](full-seed17-bootstrap.json).

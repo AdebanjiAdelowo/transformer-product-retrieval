@@ -93,6 +93,6 @@ Bold marks the selected export. Early stopping ended both runs after their secon
 
 ## Session and provenance
 
-Both models trained concurrently from commit `92badad` in one private Kaggle session, with one Tesla T4 each. The training code, data and training settings match the earlier seed 17 runs. The configuration hash differs because the file gained the E4 in-batch entry. The session script took 2,370.2 s. Counting both accelerators, the 2,377.6 s session log corresponds to 1.32 GPU-hours.
+Both models trained concurrently from commit `76501f5` in one private Kaggle session, with one Tesla T4 each. The training code, data and training settings match the earlier seed 17 runs. The configuration hash differs because the file gained the E4 in-batch entry. The session script took 2,370.2 s. Counting both accelerators, the 2,377.6 s session log corresponds to 1.32 GPU-hours.
 
 Both downloaded archives matched their recorded SHA-256 digests. The tables come from a separate CPU evaluation of the restored exports with the same protocol and data hashes as the baselines. Its overall NDCG@10 agrees with the Kaggle validation within 0.0002 for both models. Interval data is in [full-e4-bootstrap.json](full-e4-bootstrap.json).
